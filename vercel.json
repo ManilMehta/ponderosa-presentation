@@ -15,5 +15,12 @@
       "source": "/(.*)",
       "destination": "/index.html"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/v3-results",
+      "permanent": false
+    }
   ]
 }

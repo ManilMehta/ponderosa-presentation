@@ -34,4 +34,4 @@ Build output: `dist/`
 
 ## PONDEROSA V3 results
 
-The follow-up results page (SacMEGA, 1000 Genomes, macaques) is served at `/v3-results`. See [`v3-results-src/`](v3-results-src/) for how to edit it.
+The site root now opens the V3 results presentation (SacMEGA, 1000 Genomes, macaques), served at `/v3-results`. The original deck is still available at `/original`. See [`v3-results-src/`](v3-results-src/) for how to edit it.
