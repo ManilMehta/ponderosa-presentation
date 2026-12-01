@@ -20,5 +20,5 @@ The live page is `public/v3-results/index.html`: one self-contained HTML file (n
 
 ## Presenting
 
-Arrow keys / `j` `k` move between sections; the graphs and pedigree viewer are interactive
+Arrow keys, space, `j` `k` move between slides; `f` full screen, `n` hides the menu; the graphs and pedigree viewer are interactive
 (drag, double-click to rename, load a colony pedigree file in the viewer).
