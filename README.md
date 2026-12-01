@@ -31,3 +31,7 @@ Build output: `dist/`
 - Scroll or use `↓` / `↑` / `j` / `k` / `Space` to move between sections
 - Click section titles in the left nav to jump
 - Desktop / projector friendly
+
+## PONDEROSA V3 results
+
+The follow-up results page (SacMEGA, 1000 Genomes, macaques) is served at `/v3-results`. See [`v3-results-src/`](v3-results-src/) for how to edit it.

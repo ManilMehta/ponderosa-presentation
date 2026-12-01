@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PONDEROSA V3: SacMEGA, 1000 Genomes and macaques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --paper: #101411; --paper-2: #171d18; --paper-3: #1d241e;
+  --ink: #f3f0e7; --ink-soft: #c6c2b7; --ink-faint: #8f968b; --rule: #30382f;
+  --po: #d49a5f; --fs: #79bd8f; --av: #7fb4e4; --mhs: #c29ade; --phs: #b49ce0; --gp: #6fc3c3;
+  --third: #9aa38f; --dup: #f06e61; --warn: #e6b450; --ok: #79bd8f;
+  --radius: 10px; --nav: 230px;
+  --serif: "Fraunces", Georgia, serif; --mono: "IBM Plex Mono", ui-monospace, monospace;
+  font-family: "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); line-height: 1.55; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app { display: grid; grid-template-columns: var(--nav) 1fr; height: 100vh; overflow: hidden; }
+nav { border-right: 1px solid var(--rule); background: var(--paper-2); padding: 24px 14px; display: flex; flex-direction: column; gap: 18px; overflow: auto; }
+.brand { font-family: var(--serif); font-size: 1.2rem; color: var(--fs); letter-spacing: -0.02em; padding-left: 10px; }
+nav ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+nav button { width: 100%; display: grid; grid-template-columns: 26px 1fr; gap: 8px; text-align: left; border: 0; background: transparent; color: var(--ink-soft); border-radius: 8px; padding: 7px 10px; }
+nav button:hover, nav button.on { background: rgba(121,189,143,.12); color: var(--ink); }
+nav button.on span:last-child { font-weight: 600; }
+.ix { font-family: var(--mono); font-size: .72rem; color: var(--ink-faint); padding-top: 2px; }
+.hint { margin-top: auto; font-family: var(--mono); font-size: .7rem; color: var(--ink-faint); padding-left: 10px; }
+main { height: 100vh; overflow-y: auto; scroll-behavior: smooth;
+  background: radial-gradient(circle at top left, rgba(121,189,143,.07), transparent 28%), radial-gradient(circle at 90% 10%, rgba(212,154,95,.07), transparent 24%), var(--paper); }
+section { min-height: 100vh; padding: 44px 48px 64px; display: flex; border-bottom: 1px solid rgba(48,56,47,.5); }
+.inner { width: min(1120px, 100%); margin: 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+.inner > * { flex-shrink: 0; }
+.eyebrow { margin: 0; font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; font-size: 12px; color: var(--ink-faint); }
+h1 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(3.4rem, 8vw, 6.2rem); line-height: .94; letter-spacing: -.04em; }
+h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: clamp(2rem, 3.6vw, 2.8rem); letter-spacing: -.02em; line-height: 1.08; }
+h3 { margin: 0 0 6px; font-family: var(--serif); font-weight: 500; font-size: 1.3rem; }
+.lede { margin: 0; font-size: 1.08rem; color: var(--ink-soft); max-width: 74ch; }
+p { margin: 0; color: var(--ink-soft); }
+.muted { color: var(--ink-faint); font-size: .92rem; }
+code, .mono { font-family: var(--mono); font-size: .88em; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.tag { font-family: var(--mono); font-size: 12px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 999px; color: var(--ink-soft); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; }
+.card b { display: block; margin-bottom: 4px; color: var(--ink); font-weight: 600; }
+.card p { font-size: .92rem; }
+.card .k { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.stat { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 12px 14px; }
+.stat span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); }
+.stat strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 2rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat em { font-style: normal; font-size: .85rem; color: var(--ink-faint); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 980px) { .two { grid-template-columns: 1fr; } .app { grid-template-columns: 1fr; } nav { display: none; } section { padding: 32px 20px; } }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+th { font-family: var(--mono); font-weight: 500; font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; }
+td.num, th.num { text-align: right; }
+.good { color: var(--ok); } .bad { color: var(--dup); } .warnc { color: var(--warn); }
+.pending { border: 1px dashed var(--rule); border-radius: var(--radius); padding: 22px; color: var(--ink-faint); background: rgba(23,29,24,.5); }
+/* terminal */
+.term { background: #0a0d0b; border: 1px solid var(--rule); border-radius: var(--radius); font-family: var(--mono); font-size: 13px; line-height: 1.5; overflow: hidden; }
+.term .bar { display: flex; gap: 6px; padding: 8px 12px; background: var(--paper-3); border-bottom: 1px solid var(--rule); }
+.term .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a433a; display: block; }
+.term pre { margin: 0; padding: 14px 16px; white-space: pre-wrap; color: #cfd8cc; min-height: 120px; }
+.term .p { color: var(--fs); } .term .c { color: var(--ink); } .term .d { color: var(--ink-faint); } .term .y { color: var(--po); }
+.tree { font-family: var(--mono); font-size: 13px; background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; white-space: pre; color: var(--ink-soft); }
+/* graph editor */
+.ge { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+.ge-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--rule); background: var(--paper-3); }
+.ge-bar button, .ge-bar select { background: var(--paper); border: 1px solid var(--rule); border-radius: 7px; padding: 4px 10px; font-size: 13px; }
+.ge-bar button:hover { border-color: var(--ink-faint); }
+.ge-bar button.on { background: rgba(121,189,143,.18); border-color: var(--fs); }
+.ge-bar .sep { width: 1px; height: 20px; background: var(--rule); margin: 0 4px; }
+.ge-bar .chip { font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 999px; }
+.ge-bar .chip.off { opacity: .35; }
+.ge-main { display: grid; grid-template-columns: 1fr 240px; }
+.ge svg { width: 100%; height: 520px; display: block; cursor: grab; touch-action: none; outline: none; }
+.ge svg.connect { cursor: crosshair; }
+.ge-side { border-left: 1px solid var(--rule); padding: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: 520px; }
+.ge-side h4 { margin: 0; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); font-weight: 500; }
+.ge-side dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+.ge-side dt { color: var(--ink-faint); } .ge-side dd { margin: 0; font-variant-numeric: tabular-nums; }
+.ge-legend { display: grid; gap: 4px; }
+.ge-legend div { display: flex; align-items: center; gap: 8px; }
+.ge-legend i { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
+.ge-help { color: var(--ink-faint); font-size: 12px; line-height: 1.45; }
+.ge text { font-family: var(--mono); font-size: 10px; fill: var(--ink-soft); pointer-events: none; }
+.ge .node circle, .ge .node rect { stroke: #0b0e0c; stroke-width: 1.5; cursor: pointer; }
+.ge .node.sel circle, .ge .node.sel rect { stroke: var(--ink); stroke-width: 2.5; }
+.ge .edge { cursor: pointer; }
+.ge .edge.sel { stroke-width: 5 !important; }
+.ge-edit { position: absolute; z-index: 10; background: var(--paper); border: 1px solid var(--fs); border-radius: 6px; padding: 3px 6px; font-family: var(--mono); font-size: 12px; }
+@media (max-width: 980px) { .ge-main { grid-template-columns: 1fr; } .ge-side { border-left: 0; border-top: 1px solid var(--rule); } }
+/* runs + hypotheses */
+.runs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.run { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+.run .k { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: .06em; }
+.run b { font-weight: 600; } .run p { font-size: .9rem; }
+.run dl { margin: 4px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; font-size: .88rem; }
+.run dt { color: var(--ink-faint); } .run dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.run .verdict { margin-top: auto; font-size: .85rem; padding-top: 8px; border-top: 1px solid var(--rule); }
+@media (max-width: 980px) { .runs { grid-template-columns: 1fr; } }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.concl { background: linear-gradient(90deg, rgba(121,189,143,.10), transparent); border-left: 3px solid var(--fs); border-radius: 6px; padding: 14px 18px; }
+.concl h3 { margin-bottom: 4px; } .concl p + p { margin-top: 8px; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 10px; color: var(--ink-soft); }
+.steps b { color: var(--ink); font-weight: 600; }
+.conf { display: grid; gap: 10px; }
+.confrow { display: grid; grid-template-columns: 1fr 120px; gap: 4px 12px; align-items: center; }
+.confrow .lab { font-weight: 500; } .confrow .why { grid-column: 1 / -1; font-size: .85rem; color: var(--ink-faint); }
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
+.meter i { height: 8px; border-radius: 2px; background: var(--paper-3); }
+.confrow .lvl { font-family: var(--mono); font-size: 11px; text-align: right; grid-column: 2; }
+/* pedigree viewer */
+.pv-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; }
+.pv svg { width: 100%; height: 560px; display: block; background: var(--paper-2); cursor: grab; touch-action: none; outline: none; }
+.pv svg text { font-family: var(--mono); font-size: 10px; fill: var(--ink-soft); pointer-events: none; }
+.pv .pn { cursor: pointer; }
+.pv .pn.dim { opacity: .3; }
+.pv-side { border-left: 1px solid var(--rule); padding: 12px; font-size: 13px; display: flex; flex-direction: column; gap: 10px; overflow: auto; max-height: 560px; background: var(--paper-2); }
+.pv-side h4 { margin: 0; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-faint); font-weight: 500; }
+.pv-side table { font-size: 12px; } .pv-side td, .pv-side th { padding: 4px 6px; }
+.pv-msg { font-size: 12px; color: var(--ink-faint); }
+.pv-score { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+.ge-bar label.file { background: var(--paper); border: 1px solid var(--fs); border-radius: 7px; padding: 4px 10px; font-size: 13px; cursor: pointer; }
+.ge-bar label.file input { display: none; }
+@media (max-width: 980px) { .pv-main { grid-template-columns: 1fr; } .pv-side { border-left: 0; border-top: 1px solid var(--rule); } }
+/* bars */
+.bars { display: grid; gap: 8px; }
+.barrow { display: grid; grid-template-columns: 170px 1fr 70px; gap: 10px; align-items: center; font-size: .9rem; }
+.barrow .track { height: 18px; background: var(--paper-3); border-radius: 4px; overflow: hidden; display: flex; }
+.barrow .track div { height: 100%; }
+.barrow .v { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); text-align: right; }
+.footnote { font-size: .82rem; color: var(--ink-faint); }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="brand">PONDEROSA V3</div>
+    <ol id="navlist"></ol>
+    <div class="hint">↑ ↓ / j k to move<br>graphs: drag, double-click, edit</div>
+  </nav>
+  <main id="main">
+
+    <section id="title"><div class="inner">
+      <p class="eyebrow">Henn Lab · UC Davis · <span id="built"></span></p>
+      <h1>PONDEROSA</h1>
+      <p class="lede">Relationship inference from shared DNA, tested on three cohorts: a Sacramento birth cohort (SacMEGA), the 1000 Genomes Project, and a colony of 138 rhesus macaques.</p>
+      <div class="tags"><span class="tag">SacMEGA · 839 people</span><span class="tag">1000 Genomes · 2,504 people</span><span class="tag">Rhesus macaques · 138 animals</span><span class="tag">one command per dataset</span></div>
+    </div></section>
+
+    <section id="what"><div class="inner">
+      <p class="eyebrow">What PONDEROSA does</p>
+      <h2>From shared DNA segments to relationships and family trees</h2>
+      <p class="lede">Two relatives inherit identical stretches of DNA from shared ancestors (IBD segments). How much they share, in how many pieces, and on which of their two chromosome copies, says how they are related. PONDEROSA turns those measurements into calls such as parent–offspring, full siblings, aunt/uncle or maternal half-sibling, then reconstructs whole family trees.</p>
+      <div class="cards" id="features"></div>
+    </div></section>
+
+    <section id="pipeline"><div class="inner">
+      <p class="eyebrow">How it works</p>
+      <h2>The pipeline, as an editable graph</h2>
+      <p class="lede">Each box is a step; arrows show what feeds what. Drag boxes to rearrange, double-click to rename, or use the toolbar to add steps and links. Use it to sketch variants of the pipeline.</p>
+      <div id="g-pipeline"></div>
+    </div></section>
+
+    <section id="command"><div class="inner">
+      <p class="eyebrow">One command</p>
+      <h2><code>ponderosa run DATASET</code></h2>
+      <p class="lede">Put a dataset's files in one folder and run one command. PONDEROSA finds the inputs, checks every one of them, writes a Slurm job and submits it. The job runs inference, duplicate QC, family-tree reconstruction and KING validation. <code>ponderosa status</code> reports progress.</p>
+      <div class="two">
+        <div>
+          <h3>The folder</h3>
+          <div class="tree">SAC_MEGA_dedup/
+├── SAC_MEGA_phased_hapibd.ibd.gz   IBD segments (hap-IBD)
+├── SAC_MEGA_dedup.fam              samples (duplicates removed)
+├── genetic_hapibd.map              genetic map (GRCh37)
+├── SAC_MEGA_sim_training.classif.pkl  trained classifier
+├── sacmega_king.kin0               KING, for validation
+└── ponderosa.yaml                  optional: min_total_ibd: 20
+
+<span class="mono" style="color:var(--ink-faint)">macaques: add  species: macaque</span></div>
+          <p class="muted" style="margin-top:10px">The file types are detected automatically (hap-IBD vs phasedIBD, per-chromosome files, KING ID format). If a folder holds two candidates for one input, it stops and asks instead of guessing.</p>
+        </div>
+        <div>
+          <h3>What you see</h3>
+          <div class="term"><div class="bar"><i></i><i></i><i></i></div><pre id="term"></pre></div>
+          <div style="margin-top:8px"><button id="replay" class="tag" style="background:none">replay</button></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="sacmega"><div class="inner">
+      <p class="eyebrow">Dataset 1 · SacMEGA</p>
+      <h2>Duplicates, not misclassification, made the July results look wrong</h2>
+      <p class="lede" id="sac-lede"></p>
+      <div class="stats" id="sac-stats"></div>
+      <div class="two">
+        <div><h3>KING agreement, before and after</h3><div id="sac-bars"></div><p class="footnote" style="margin-top:8px">KING estimates degree directly from genotypes. "Dup/MZ" = KING calls the pair the same person; "no KING row" = the 16 copies of one sample (sex unknown, absent from KING).</p></div>
+        <div><h3>The 28 removed samples</h3><div id="sac-removed"></div></div>
+      </div>
+      <h3>Close-relative network (editable)</h3>
+      <div id="g-sac"></div>
+    </div></section>
+
+    <section id="kg"><div class="inner">
+      <p class="eyebrow">Dataset 2 · 1000 Genomes phase 3</p>
+      <h2>A population sample with documented relatives</h2>
+      <p class="lede">2,504 people from 26 populations, already phased (GRCh37). Phase 3 was built to be unrelated, but the project pedigree still documents parent–offspring pairs, siblings, and second- and third-order relatives among them. That is the truth set. IBD was called per chromosome with hap-IBD on common SNPs, and PONDEROSA used the SacMEGA simulation-trained classifier, a test of how well a classifier transfers to new data.</p>
+      <div id="kg-body"></div>
+    </div></section>
+
+    <section id="macaque"><div class="inner">
+      <p class="eyebrow">Dataset 3 · Rhesus macaques (CNPRC)</p>
+      <h2>A new species: macaque settings, a rescaled map, and simulation training</h2>
+      <p class="lede">138 GLIMPSE-imputed animals with no recorded parents or sexes. PONDEROSA ran with <code>species: macaque</code> (20 autosomes, macaque age windows). The classifier was trained on families simulated from the animals' own genomes, because there was no pedigree to learn from.</p>
+      <div class="cards" id="mac-steps"></div>
+      <div id="mac-body"></div>
+    </div></section>
+
+    <section id="macruns"><div class="inner">
+      <p class="eyebrow">Macaques · three runs</p>
+      <h2>Each macaque run fixed one problem and showed the next</h2>
+      <p class="lede">Run 1 had too little IBD, run 2 found too few relatives, and run 3 found many more relatives but also made calls KING rejects. Below: what changed in each run, the hypotheses we tested, and where they failed.</p>
+      <div class="runs" id="runs"></div>
+      <h3>Hypotheses and tests</h3>
+      <div id="hyp"></div>
+      <div class="concl" id="concl"></div>
+    </div></section>
+
+    <section id="pedigree"><div class="inner">
+      <p class="eyebrow">Pedigree viewer</p>
+      <h2>Inspect PONDEROSA's family trees and check them against a colony pedigree</h2>
+      <p class="lede">Pick a run and a family to see PONDEROSA's ranked trees. Squares are males, circles females, diamonds unknown sex; dashed shapes are unsampled ancestors the search had to add. Click an animal to see its relationships. Load the colony's breeding records (a CSV or TSV with <code>id</code>, <code>sire</code>, <code>dam</code> columns) to draw the recorded pedigree and score PONDEROSA and KING against it. You can also load a new <code>*_pedigrees.json</code> or <code>*_prediction_vs_king.tsv</code> from HIVE. Files stay in your browser.</p>
+      <div id="pv"></div>
+    </div></section>
+
+    <section id="nonhuman"><div class="inner">
+      <p class="eyebrow">Non-human data</p>
+      <h2>How far to trust PONDEROSA outside humans</h2>
+      <div class="two">
+        <div><h3>Confidence by capability</h3><div id="conf"></div></div>
+        <div><h3>Next steps</h3><ol class="steps" id="next"></ol></div>
+      </div>
+    </div></section>
+
+    <section id="accuracy"><div class="inner">
+      <p class="eyebrow">Overall accuracy</p>
+      <h2>How often PONDEROSA's calls agree with an independent check</h2>
+      <p class="lede">For each dataset, close-relative calls (1st and 2nd degree) are compared with an independent reference: KING kinship for SacMEGA and the macaques, the project pedigree for 1000 Genomes. Precision asks whether the calls are right; recall asks whether the relatives were found.</p>
+      <div id="acc-table"></div>
+      <div id="acc-bars"></div>
+      <p class="footnote">KING and pedigree agreement is measured at the degree level (1st/2nd). KING cannot separate an aunt from a half-sister, so specific-type accuracy rests on the family trees and on documented pedigrees.</p>
+    </div></section>
+
+    <section id="takeaways"><div class="inner">
+      <p class="eyebrow">Takeaways</p>
+      <h2>What we learned</h2>
+      <div class="cards" id="takeaways-cards"></div>
+      <p class="muted" id="anon-note"></p>
+      <p class="muted">Code: github.com/ManilMehta/ponderosa-improved · HIVE scripts in <code>hive/</code> · this page: <code>presentation/build.py</code></p>
+    </div></section>
+
+  </main>
+</div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+// ------------------------------------------------------------------ helpers
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, attrs = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "html") e.innerHTML = v; else if (k === "class") e.className = v; else e.setAttribute(k, v);
+  }
+  kids.flat().forEach(k => e.append(k));
+  return e;
+};
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs = {}) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const fmt = n => n == null ? "–" : Number(n).toLocaleString();
+const pct = (a, b) => b ? (100 * a / b).toFixed(a === b ? 0 : 1) + "%" : "–";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+const REL = {
+  PO: ["Parent–offspring", "--po"], FS: ["Full siblings", "--fs"], AV: ["Aunt/uncle (avuncular)", "--av"],
+  MHS: ["Maternal half-sibs", "--mhs"], PHS: ["Paternal half-sibs", "--phs"], PGP: ["Paternal grandparent", "--gp"],
+  MGP: ["Maternal grandparent", "--gp"], GP: ["Grandparent", "--gp"], HS: ["Half-sibs", "--mhs"], GPAV: ["2nd degree (GP/AV)", "--av"],
+  "2nd": ["2nd degree", "--av"], DUP: ["Duplicate / MZ", "--dup"], "3rd": ["3rd degree", "--third"], LINK: ["Pipeline link", "--ink-faint"],
+};
+const relColor = r => css((REL[r] || ["", "--third"])[1]);
+const DEG = { PO: "1st", FS: "1st", "1st": "1st", AV: "2nd", PHS: "2nd", MHS: "2nd", PGP: "2nd", MGP: "2nd", HS: "2nd", GP: "2nd", GPAV: "2nd", "2nd": "2nd", "3rd": "3rd", CO: "3rd", HAV: "3rd" };
+const CHECKDEG = { PO: "1st", FS: "1st", "1st": "1st", "2nd": "2nd", "3rd": "3rd", "Dup/MZ": "dup", UN: "none", missing: "missing", undocumented: "undocumented", sibling: "1st" };
+const agrees = e => e.check != null && CHECKDEG[e.check] === DEG[e.rel];
+
+// ------------------------------------------------------------------ editable graph
+class GraphEditor {
+  constructor(host, { nodes, edges, directed = false, relTypes, help, height = 520, layout = "force", nodeShape = "circle" }) {
+    this.host = host; this.directed = directed; this.relTypes = relTypes; this.shape = nodeShape; this.layoutMode = layout;
+    this.orig = JSON.parse(JSON.stringify({ nodes, edges }));
+    this.hidden = new Set(); this.sel = null; this.mode = "select"; this.pending = null;
+    this.build(help, height); this.load(this.orig);
+  }
+  build(help, height) {
+    const bar = el("div", { class: "ge-bar" });
+    const btn = (label, fn, title) => { const b = el("button", { title: title || label }, label); b.onclick = fn; bar.append(b); return b; };
+    btn("+ node", () => this.addNode(), "Add a node");
+    this.bConnect = btn("connect", () => this.setMode(this.mode === "connect" ? "select" : "connect"), "Click two nodes to link them");
+    this.relSel = el("select", { title: "Relationship for new / selected links" }, ...this.relTypes.map(r => el("option", { value: r }, (REL[r] || [r])[0])));
+    this.relSel.onchange = () => { if (this.sel && this.sel.type === "edge") { this.sel.item.rel = this.relSel.value; this.render(); this.showInfo(); } };
+    bar.append(this.relSel);
+    btn("delete", () => this.deleteSel(), "Delete the selected node or link (or press Delete)");
+    bar.append(el("span", { class: "sep" }));
+    btn("re-layout", () => { this.nodes.forEach(n => n.fixed = false); this.relax(300); this.render(); });
+    btn("reset", () => this.load(this.orig));
+    btn("SVG", () => this.download("svg"), "Download the graph as SVG");
+    btn("JSON", () => this.download("json"), "Download nodes and links as JSON");
+    bar.append(el("span", { class: "sep" }));
+    this.chips = el("span", { style: "display:flex;gap:4px;flex-wrap:wrap" });
+    bar.append(this.chips);
+    this.svg = sv("svg", { viewBox: "0 0 900 " + height, preserveAspectRatio: "xMidYMid meet" });
+    this.svg.style.height = height + "px";
+    this.W = 900; this.H = height;
+    this.gEdges = sv("g"); this.gNodes = sv("g");
+    const defs = sv("defs");
+    const mk = sv("marker", { id: "arrow-" + Math.random().toString(36).slice(2), viewBox: "0 0 10 10", refX: "10", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
+    mk.append(sv("path", { d: "M0,0 L10,5 L0,10 z", fill: css("--ink-faint") })); defs.append(mk); this.arrowId = mk.id;
+    this.svg.append(defs, this.gEdges, this.gNodes);
+    this.side = el("div", { class: "ge-side" });
+    this.info = el("div");
+    this.legend = el("div", { class: "ge-legend" });
+    this.side.append(el("h4", {}, "selection"), this.info, el("h4", {}, "legend"), this.legend, el("div", { class: "ge-help" }, help || ""));
+    const wrap = el("div", { class: "ge" }, bar, el("div", { class: "ge-main" }, el("div", { style: "position:relative" }, this.svg), this.side));
+    this.host.append(wrap);
+    this.bindPointer();
+    this.svg.addEventListener("keydown", e => { if (e.key === "Delete" || e.key === "Backspace") this.deleteSel(); });
+    this.svg.setAttribute("tabindex", "0");
+  }
+  load(src) {
+    const d = JSON.parse(JSON.stringify(src));
+    this.nodes = d.nodes.map(n => ({ ...n, x: n.x ?? this.W / 2 + (Math.random() - .5) * 400, y: n.y ?? this.H / 2 + (Math.random() - .5) * 300, fixed: n.x != null }));
+    this.byId = new Map(this.nodes.map(n => [n.id, n]));
+    this.edges = d.edges.filter(e => this.byId.has(e.a) && this.byId.has(e.b));
+    this.sel = null;
+    if (this.layoutMode === "force" && !d.nodes.some(n => n.x != null)) this.relax(450);
+    this.render(); this.showInfo();
+  }
+  relax(iter) {
+    // Lay out each connected component (family) on its own, then pack the families
+    // into the frame, largest first, so nothing drifts to the edges.
+    const comp = new Map(); let c = 0;
+    const adj = new Map(this.nodes.map(n => [n.id, []]));
+    this.edges.forEach(e => { adj.get(e.a).push(e.b); adj.get(e.b).push(e.a); });
+    for (const n of this.nodes) {
+      if (comp.has(n.id)) continue;
+      const stack = [n.id]; comp.set(n.id, c);
+      while (stack.length) { const x = stack.pop(); for (const y of adj.get(x)) if (!comp.has(y)) { comp.set(y, c); stack.push(y); } }
+      c++;
+    }
+    const groups = [...Array(c)].map(() => []);
+    this.nodes.forEach(n => groups[comp.get(n.id)].push(n));
+    const boxes = [];
+    for (const G of groups) {
+      const ids = new Set(G.map(n => n.id)), E = this.edges.filter(e => ids.has(e.a));
+      G.forEach((n, i) => { const a = 2 * Math.PI * i / G.length; n.x = Math.cos(a) * 10 * Math.sqrt(G.length) + Math.random(); n.y = Math.sin(a) * 10 * Math.sqrt(G.length) + Math.random(); });
+      for (let t = 0; t < iter; t++) {
+        const temp = 5 * (1 - t / iter) + .3;
+        G.forEach(n => { n.dx = 0; n.dy = 0; });
+        for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) {
+          const a = G[i], b = G[j]; const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy || .01;
+          const f = 260 / d2; a.dx += dx * f; a.dy += dy * f; b.dx -= dx * f; b.dy -= dy * f;
+        }
+        for (const e of E) {
+          const a = this.byId.get(e.a), b = this.byId.get(e.b), dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01;
+          const want = e.rel === "DUP" ? 12 : e.rel === "PO" || e.rel === "FS" ? 30 : 46, f = (d - want) / d * .15;
+          a.dx += dx * f; a.dy += dy * f; b.dx -= dx * f; b.dy -= dy * f;
+        }
+        G.forEach(n => { n.dx -= n.x * .01; n.dy -= n.y * .01; const m = Math.hypot(n.dx, n.dy); if (m > temp) { n.dx *= temp / m; n.dy *= temp / m; } n.x += n.dx; n.y += n.dy; });
+      }
+      const xs = G.map(n => n.x), ys = G.map(n => n.y);
+      boxes.push({ G, x0: Math.min(...xs), y0: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs) + 34, h: Math.max(...ys) - Math.min(...ys) + 30 });
+    }
+    boxes.sort((a, b) => b.G.length - a.G.length || b.h - a.h);
+    const pack = W => { let x = 0, y = 0, row = 0, maxW = 0; const pos = []; for (const b of boxes) { if (x + b.w > W && x > 0) { x = 0; y += row; row = 0; } pos.push([x, y]); x += b.w; row = Math.max(row, b.h); maxW = Math.max(maxW, x); } return { pos, w: maxW, h: y + row }; };
+    const area = boxes.reduce((s, b) => s + b.w * b.h, 0), target = this.H / this.W;
+    let W = Math.max(Math.sqrt(area / target) * 1.1, ...boxes.map(b => b.w)), P = pack(W);
+    for (let k = 0; k < 20 && P.h / P.w > target * 1.05; k++) { W *= 1.1; P = pack(W); }   // too tall: widen
+    for (let k = 0; k < 20 && P.h / P.w < target * .75 && W > Math.max(...boxes.map(b => b.w)); k++) { W *= .92; P = pack(W); }  // too wide: narrow
+    const sc = Math.min(1.6, (this.W - 30) / P.w, (this.H - 30) / P.h), ox = (this.W - P.w * sc) / 2, oy = (this.H - P.h * sc) / 2;
+    boxes.forEach((b, i) => b.G.forEach(n => { if (n.fixed) return; n.x = ox + (P.pos[i][0] + (n.x - b.x0) + 17) * sc; n.y = oy + (P.pos[i][1] + (n.y - b.y0) + 15) * sc; }));
+  }
+  render() {
+    this.gEdges.replaceChildren(); this.gNodes.replaceChildren();
+    const present = [...new Set(this.edges.map(e => e.rel))];
+    this.chips.replaceChildren(...present.map(r => {
+      const c = el("button", { class: "chip" + (this.hidden.has(r) ? " off" : ""), style: `border-color:${relColor(r)};color:${relColor(r)}` }, r);
+      c.onclick = () => { this.hidden.has(r) ? this.hidden.delete(r) : this.hidden.add(r); this.render(); }; return c;
+    }));
+    for (const e of this.edges) {
+      if (this.hidden.has(e.rel)) continue;
+      const a = this.byId.get(e.a), b = this.byId.get(e.b);
+      let x2 = b.x, y2 = b.y;
+      if (this.directed) { const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, r = this.shape === "rect" ? 58 : 9; x2 = b.x - dx / d * Math.min(r, d / 2); y2 = b.y - dy / d * (this.shape === "rect" ? 18 : 9); }
+      const line = sv("line", { x1: a.x, y1: a.y, x2, y2, class: "edge" + (this.sel?.item === e ? " sel" : ""), stroke: relColor(e.rel), "stroke-width": e.rel === "DUP" ? 1.2 : 2.2, "stroke-opacity": .85 });
+      if (e.check != null && !agrees(e) && e.rel !== "LINK" && e.rel !== "DUP") line.setAttribute("stroke-dasharray", "4 3");
+      if (this.directed) line.setAttribute("marker-end", `url(#${this.arrowId})`);
+      line.onclick = ev => { ev.stopPropagation(); this.select("edge", e); };
+      this.gEdges.append(line);
+    }
+    const deg = new Map(); this.edges.forEach(e => { if (!this.hidden.has(e.rel)) { deg.set(e.a, (deg.get(e.a) || 0) + 1); deg.set(e.b, (deg.get(e.b) || 0) + 1); } });
+    for (const n of this.nodes) {
+      const g = sv("g", { class: "node" + (this.sel?.item === n ? " sel" : ""), transform: `translate(${n.x},${n.y})` });
+      if (this.shape === "rect") {
+        const w = Math.max(96, (n.label || n.id).length * 7.2 + 20);
+        g.append(sv("rect", { x: -w / 2, y: -17, width: w, height: 34, rx: 8, fill: n.color || css("--paper-3"), stroke: n.stroke || css("--rule") }));
+        const t = sv("text", { "text-anchor": "middle", y: 4 }); t.textContent = n.label || n.id; t.style.fontSize = "11px"; t.style.fill = css("--ink"); g.append(t);
+      } else {
+        const r = n.flag ? 7 : 5 + Math.min(4, (deg.get(n.id) || 0));
+        g.append(sv("circle", { r, fill: n.flag ? css("--dup") : n.sex === 2 ? css("--mhs") : n.sex === 1 ? css("--av") : css("--ink-soft") }));
+        if (this.nodes.length <= 120 || this.sel?.item === n) { const t = sv("text", { x: r + 3, y: 3 }); t.textContent = n.label || n.id; g.append(t); }
+      }
+      g.dataset.id = n.id;
+      this.gNodes.append(g);
+    }
+    this.legend.replaceChildren(...present.map(r => el("div", {}, el("i", { style: `background:${relColor(r)}` }), (REL[r] || [r])[0])),
+      ...(this.edges.some(e => e.check != null && e.rel !== "LINK") ? [el("div", {}, el("i", { style: `background:repeating-linear-gradient(90deg,${css("--ink-soft")} 0 4px,transparent 4px 7px)` }), "dashed = disagrees with check")] : []));
+  }
+  bindPointer() {
+    let drag = null, moved = false;
+    const pt = ev => { const p = this.svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(this.svg.getScreenCTM().inverse()); };
+    this.svg.addEventListener("pointerdown", ev => {
+      const g = ev.target.closest(".node"); this.svg.focus();
+      if (!g) { if (!ev.target.closest(".edge")) { this.select(null); } return; }
+      const n = this.byId.get(g.dataset.id);
+      if (this.mode === "connect") {
+        if (!this.pending) { this.pending = n; this.select("node", n); }
+        else if (this.pending !== n) { this.edges.push({ a: this.pending.id, b: n.id, rel: this.relSel.value, user: true }); this.pending = null; this.render(); this.select("edge", this.edges[this.edges.length - 1]); }
+        return;
+      }
+      drag = n; moved = false; this.svg.setPointerCapture(ev.pointerId); this.select("node", n);
+    });
+    this.svg.addEventListener("pointermove", ev => {
+      if (!drag) return; const p = pt(ev); drag.x = Math.max(10, Math.min(this.W - 10, p.x)); drag.y = Math.max(10, Math.min(this.H - 10, p.y)); drag.fixed = true; moved = true; this.render();
+    });
+    this.svg.addEventListener("pointerup", () => { drag = null; });
+    this.svg.addEventListener("dblclick", ev => {
+      const g = ev.target.closest(".node"); if (!g) return;
+      const n = this.byId.get(g.dataset.id), box = this.svg.getBoundingClientRect(), host = this.svg.parentElement.getBoundingClientRect();
+      const inp = el("input", { class: "ge-edit", value: n.label || n.id });
+      const sc = box.width / this.W;
+      inp.style.left = (n.x * sc + box.left - host.left + 10) + "px"; inp.style.top = (n.y * (box.height / this.H) + box.top - host.top - 12) + "px";
+      this.svg.parentElement.append(inp); inp.focus(); inp.select();
+      const done = ok => { if (ok && inp.value.trim()) n.label = inp.value.trim(); inp.remove(); this.render(); this.showInfo(); };
+      inp.onkeydown = e => { if (e.key === "Enter") done(true); if (e.key === "Escape") done(false); };
+      inp.onblur = () => done(true);
+    });
+  }
+  setMode(m) { this.mode = m; this.pending = null; this.bConnect.classList.toggle("on", m === "connect"); this.svg.classList.toggle("connect", m === "connect"); }
+  select(type, item) { this.sel = type ? { type, item } : null; if (type === "edge") this.relSel.value = this.relTypes.includes(item.rel) ? item.rel : this.relSel.value; this.render(); this.showInfo(); }
+  addNode() {
+    let i = 1; while (this.byId.has("new" + i)) i++;
+    const n = { id: "new" + i, label: this.shape === "rect" ? "New step" : "new" + i, x: this.W / 2 + (Math.random() - .5) * 80, y: 40 + Math.random() * 40, fixed: true, user: true };
+    this.nodes.push(n); this.byId.set(n.id, n); this.select("node", n);
+  }
+  deleteSel() {
+    if (!this.sel) return;
+    if (this.sel.type === "edge") this.edges = this.edges.filter(e => e !== this.sel.item);
+    else { const id = this.sel.item.id; this.nodes = this.nodes.filter(n => n.id !== id); this.byId.delete(id); this.edges = this.edges.filter(e => e.a !== id && e.b !== id); }
+    this.sel = null; this.render(); this.showInfo();
+  }
+  showInfo() {
+    if (!this.sel) { this.info.replaceChildren(el("p", { class: "muted" }, `${this.nodes.length} nodes · ${this.edges.length} links. Click a node or link.`)); return; }
+    const it = this.sel.item, rows = [];
+    if (this.sel.type === "node") {
+      const links = this.edges.filter(e => e.a === it.id || e.b === it.id);
+      rows.push(["id", it.label || it.id]); if (it.note) rows.push(["", it.note]); if (it.flag) rows.push(["flag", it.flag]);
+      if (this.shape !== "rect") rows.push(["links", links.length], ...links.slice(0, 8).map(e => [e.a === it.id ? e.b : e.a, e.rel + (e.check ? " · " + e.check : "")]));
+    } else {
+      rows.push(["pair", `${it.a} – ${it.b}`], ["call", (REL[it.rel] || [it.rel])[0]]);
+      if (it.prob != null) rows.push(["P(call)", it.prob]);
+      if (it.ibd1 != null) rows.push(["IBD1", it.ibd1 + " cM"], ["IBD2", it.ibd2 + " cM"]);
+      if (it.n != null) rows.push(["segments", it.n]);
+      if (it.check != null) rows.push(["check", it.check], ["agrees", agrees(it) ? "yes" : "no"]);
+      if (it.user) rows.push(["", "added by you"]);
+    }
+    this.info.replaceChildren(el("dl", {}, ...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, String(v))])));
+  }
+  download(kind) {
+    let blob;
+    if (kind === "json") blob = new Blob([JSON.stringify({ nodes: this.nodes.map(({ id, label, x, y, sex, flag }) => ({ id, label, x: Math.round(x), y: Math.round(y), sex, flag })), edges: this.edges }, null, 1)], { type: "application/json" });
+    else { const c = this.svg.cloneNode(true); c.setAttribute("xmlns", NS); c.insertBefore(Object.assign(sv("rect", { width: "100%", height: "100%", fill: css("--paper-2") })), c.firstChild); c.querySelectorAll("text").forEach(t => { t.setAttribute("fill", css("--ink-soft")); t.setAttribute("font-family", "monospace"); t.setAttribute("font-size", t.style.fontSize || "10px"); }); blob = new Blob([new XMLSerializer().serializeToString(c)], { type: "image/svg+xml" }); }
+    const a = el("a", { href: URL.createObjectURL(blob), download: "ponderosa-graph." + kind }); document.body.append(a); a.click(); a.remove();
+  }
+}
+
+function relGraph(host, edges, opts = {}) {
+  const ids = new Set(); edges.forEach(e => { ids.add(e.a); ids.add(e.b); });
+  const flagged = opts.flagged || new Set();
+  const nodes = [...ids].map(id => ({ id, flag: flagged.has(id) ? opts.flagLabel : undefined }));
+  const rels = [...new Set(["PO", "FS", "AV", "MHS", "PHS", "PGP", "MGP", "DUP", ...edges.map(e => e.rel)])];
+  return new GraphEditor(host, { nodes, edges, relTypes: rels, help: "Drag nodes · double-click to rename · connect: click two nodes · select a link and pick a type to relabel it · Delete removes · chips filter by type. Edits stay in your browser; download them with SVG / JSON.", ...opts.graph });
+}
+
+function bars(host, rows, max) {
+  const wrap = el("div", { class: "bars" });
+  for (const r of rows) {
+    const track = el("div", { class: "track" }, ...r.parts.map(p => el("div", { title: `${p.label}: ${p.n}`, style: `width:${100 * p.n / max}%;background:${p.color}` })));
+    wrap.append(el("div", { class: "barrow" }, el("span", {}, r.label), track, el("span", { class: "v" }, r.value)));
+  }
+  const keys = new Map(); rows.forEach(r => r.parts.forEach(p => keys.set(p.label, p.color)));
+  wrap.append(el("div", { style: "display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-faint);margin-top:4px" }, ...[...keys].map(([l, c]) => el("span", {}, el("i", { style: `display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:6px;vertical-align:-1px` }), l))));
+  host.append(wrap);
+}
+
+function stats(host, items) { host.append(...items.map(([k, v, note]) => el("div", { class: "stat" }, el("span", {}, k), el("strong", {}, v), note ? el("em", {}, note) : ""))); }
+
+function tableFrom(obj) {
+  // obj: {"CALL|CHECK": n}
+  const rows = Object.entries(obj).map(([k, n]) => { const [c, chk] = k.split("|"); return { c, chk, n, ok: CHECKDEG[chk] === DEG[c] }; }).sort((a, b) => b.n - a.n);
+  const t = el("table", {}, el("tr", {}, el("th", {}, "PONDEROSA"), el("th", {}, "check"), el("th", { class: "num" }, "pairs"), el("th", {}, "")));
+  rows.forEach(r => t.append(el("tr", {}, el("td", {}, r.c), el("td", {}, r.chk), el("td", { class: "num" }, r.n), el("td", { class: r.ok ? "good" : "bad" }, r.ok ? "degree agrees" : "disagrees"))));
+  return t;
+}
+
+// ------------------------------------------------------------------ sections
+const SECTIONS = [["title", "Title"], ["what", "What it is"], ["pipeline", "Pipeline"], ["command", "One command"], ["sacmega", "SacMEGA"], ["kg", "1000 Genomes"], ["macaque", "Macaques"], ["macruns", "Macaque runs"], ["pedigree", "Pedigree viewer"], ["nonhuman", "Non-human data"], ["accuracy", "Accuracy"], ["takeaways", "Takeaways"]];
+
+function initNav() {
+  const ol = $("#navlist"), main = $("#main");
+  SECTIONS.forEach(([id, label], i) => { const b = el("button", { "data-id": id }, el("span", { class: "ix" }, String(i + 1).padStart(2, "0")), el("span", {}, label)); b.onclick = () => $("#" + id).scrollIntoView({ behavior: "smooth" }); ol.append(el("li", {}, b)); });
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.id === e.target.id)); }), { root: main, threshold: .35 });
+  SECTIONS.forEach(([id]) => obs.observe($("#" + id)));
+  document.addEventListener("keydown", e => {
+    if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName) || document.activeElement.tagName === "svg") return;
+    const ids = SECTIONS.map(s => s[0]); const cur = ids.findIndex(id => $("#" + id).getBoundingClientRect().top > -40);
+    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); $("#" + ids[Math.min(ids.length - 1, Math.max(0, cur) + (cur >= 0 && $("#" + ids[cur]).getBoundingClientRect().top < 40 ? 1 : 0))]).scrollIntoView({ behavior: "smooth" }); }
+    if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); $("#" + ids[Math.max(0, cur - 1)]).scrollIntoView({ behavior: "smooth" }); }
+  });
+}
+
+function initFeatures() {
+  const F = [
+    ["Input checks", "Every input is checked before anything runs: IDs that match across files, map coverage, IBD caller, classifier, KING format."],
+    ["Correct hap-IBD units", "hap-IBD positions (base pairs) are converted to centimorgans on the run's own map before any filter is applied."],
+    ["Missing features handled", "Pairs with incomplete features are skipped by the classifier instead of crashing the run, and get probabilities where possible."],
+    ["Training on simulated families", "With no usable pedigree, Ped-sim builds families from the cohort's own unrelated founders; PONDEROSA learns from those."],
+    ["Ranked family trees", "Beam search over whole pedigrees; each family gets its most likely trees with relative probabilities, in an interactive viewer."],
+    ["Duplicate QC + KING validation", "Duplicate/MZ samples are flagged and calls are cross-tabulated against KING, the step that exposed SacMEGA's duplicates."],
+    ["Species presets", "species: macaque sets 20 autosomes, measures genome length from the map and uses macaque age windows."],
+    ["One command", "ponderosa run DATASET finds inputs, validates, writes and submits the Slurm job; ponderosa status tracks it."],
+  ];
+  $("#features").append(...F.map(([t, d]) => el("div", { class: "card" }, el("b", {}, t), el("p", {}, d))));
+}
+
+function initPipeline() {
+  const L = (id, label, x, y, color) => ({ id, label, x, y, color });
+  const nodes = [
+    L("vcf", "Phased genotypes", 110, 60), L("map", "Genetic map", 110, 150), L("hapibd", "hap-IBD", 300, 100, "#1d2a20"),
+    L("seg", "IBD segments", 470, 100), L("fam", "FAM (samples)", 110, 250), L("check", "Input checks", 300, 250, "#2a2119"),
+    L("feat", "Pair features", 640, 100), L("train", "Trained classifiers", 640, 250, "#172333"), L("sim", "Simulated families", 470, 250, "#251a2d"),
+    L("calls", "Pair calls", 800, 175, "#17291d"), L("trees", "Family trees", 800, 290, "#17291d"), L("king", "KING check", 800, 400, "#331b18"),
+    L("dup", "Duplicate QC", 640, 400),
+  ];
+  const E = (a, b) => ({ a, b, rel: "LINK" });
+  const edges = [E("vcf", "hapibd"), E("map", "hapibd"), E("hapibd", "seg"), E("seg", "feat"), E("fam", "check"), E("map", "check"), E("seg", "check"),
+    E("check", "feat"), E("vcf", "sim"), E("sim", "train"), E("feat", "calls"), E("train", "calls"), E("calls", "trees"), E("calls", "king"), E("calls", "dup"), E("dup", "trees")];
+  new GraphEditor($("#g-pipeline"), { nodes, edges, directed: true, relTypes: ["LINK"], nodeShape: "rect", layout: "fixed", height: 460,
+    help: "A directed sketch of the pipeline. Drag steps, double-click to rename, 'connect' then click two steps to add an arrow, Delete removes. Download as SVG for slides." });
+}
+
+function initTerminal() {
+  const lines = [
+    ["p", "$ "], ["c", "ponderosa run SAC_MEGA_dedup\n"],
+    ["d", "Dataset: SAC_MEGA_dedup\n  ibd         SAC_MEGA_phased_hapibd.ibd.gz\n  ibd_caller  hap-ibd\n  fam         SAC_MEGA_dedup.fam\n  map         genetic_hapibd.map\n  training    SAC_MEGA_sim_training.classif.pkl\n  king        sacmega_king.kin0\n  species     human (genome length 3545.0 cM)\n  filters     min_segment_length=3.0 cM, min_total_ibd=20.0 cM\n\nChecking inputs...\nFAM samples: 811   Map files: 1   Errors: 0   Warnings: 0\n"],
+    ["y", "Submitted job 26023551. Check on it with:  ponderosa status SAC_MEGA_dedup\n\n"],
+    ["p", "$ "], ["c", "ponderosa status SAC_MEGA_dedup\n"],
+    ["d", "State: COMPLETED   00:02:15\n  == 2/4 duplicate QC\n  == 3/4 ranked family trees\n  52 families (52 searched) reconstructed in 4.7 s\n  == 4/4 KING validation\n  Written: SAC_MEGA_dedup_close_relatives.tsv (103 close-relative calls)\n"],
+  ];
+  const pre = $("#term"); let timer;
+  const play = () => {
+    clearTimeout(timer); pre.replaceChildren(); let i = 0, j = 0, span = null;
+    const step = () => {
+      if (i >= lines.length) return;
+      const [cls, text] = lines[i]; if (!span) { span = el("span", { class: cls }); pre.append(span); }
+      const chunk = cls === "c" ? 1 : 6; span.textContent += text.slice(j, j + chunk); j += chunk;
+      if (j >= text.length) { i++; j = 0; span = null; }
+      timer = setTimeout(step, cls === "c" ? 38 : 8);
+    };
+    step();
+  };
+  const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !pre.textContent) play(); }), { threshold: .4 });
+  obs.observe($("#command")); $("#replay").onclick = play;
+}
+
+function initSac() {
+  const S = DATA.sacmega, o = S.original.agreement, d = S.dedup.agreement;
+  $("#sac-lede").textContent = `839 people from a Sacramento preterm-birth cohort, no recorded parents, simulation-trained classifier. The July run reported ${o.n} close relatives, 184 of them "full siblings". KING showed 153 of those were the same DNA under different IDs: a control sample repeated 16 times (120 pairs) and 12 duplicated samples (33 pairs). With the 28 extra copies removed, every remaining call agrees with KING.`;
+  stats($("#sac-stats"), [
+    ["samples", "839 → 811", "28 duplicate copies removed"],
+    ["close-relative calls", `${o.n} → ${d.n}`, "154 false sibling pairs gone"],
+    ["agree with KING (degree)", pct(d.agree, d.n), `${d.agree} of ${d.n} calls`],
+    ["KING relatives found", pct(S.recall.found, S.recall.king_close), `${S.recall.found} of ${S.recall.king_close}`],
+  ]);
+  const cat = (A, rel) => Object.entries(A.table).filter(([k]) => k.startsWith(rel + "|"));
+  const colorFor = chk => chk === "missing" ? css("--warn") : chk === "Dup/MZ" ? css("--dup") : css("--ok");
+  const row = (label, A, rel) => ({ label, value: cat(A, rel).reduce((s, [, n]) => s + n, 0), parts: cat(A, rel).map(([k, n]) => ({ n, label: { missing: "no KING row (duplicate cluster)", "Dup/MZ": "KING: same person", FS: "KING agrees", PO: "KING agrees", "2nd": "KING agrees" }[k.split("|")[1]] || k.split("|")[1], color: colorFor(k.split("|")[1]) })) });
+  bars($("#sac-bars"), [row("FS · July", o, "FS"), row("FS · deduplicated", d, "FS"), row("PO", d, "PO"), row("AV", d, "AV"), row("MHS", d, "MHS")], 184);
+  const t = el("table", {}, el("tr", {}, el("th", {}, "group"), el("th", { class: "num" }, "samples"), el("th", {}, "why removed")));
+  t.append(el("tr", {}, el("td", {}, "A · one sample ×16"), el("td", { class: "num" }, "16"), el("td", {}, "identical genomes, sex unknown, not in KING: likely a lab control")));
+  t.append(el("tr", {}, el("td", {}, "B · duplicate IDs"), el("td", { class: "num" }, "12"), el("td", {}, "KING Dup/MZ; drop list already in the lab's QC folder")));
+  t.append(el("tr", {}, el("td", {}, "remaining issue"), el("td", { class: "num" }, "1"), el("td", {}, `${S.recall.missed[0][0]}: fragmented IBD (3 KING 2nd-degree pairs called 3rd), a sample-quality problem`)));
+  $("#sac-removed").append(t);
+  // graph with a toggle between July and deduplicated
+  const host = $("#g-sac"); const tog = el("div", { style: "display:flex;gap:8px;margin-bottom:8px" });
+  const flag = new Set([...S.removed.groupA, ...S.removed.groupB]);
+  const asGraph = es => es.map(e => ({ ...e, rel: e.check === "Dup/MZ" || e.check === "missing" ? "DUP" : e.rel }));
+  const views = { "July (257 calls, duplicates included)": asGraph(S.original.edges), "Deduplicated (103 calls)": S.dedup.edges };
+  const box = el("div"); host.append(tog, box);
+  const show = k => { box.replaceChildren(); relGraph(box, views[k], { flagged: flag, flagLabel: "removed duplicate" }); tog.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === k)); };
+  Object.keys(views).forEach(k => { const b = el("button", { class: "tag", style: "background:none" }, k); b.onclick = () => show(k); tog.append(b); });
+  show("Deduplicated (103 calls)");
+}
+
+function initKg() {
+  const K = DATA.kg, host = $("#kg-body");
+  if (!K || K.status !== "done") {
+    host.append(el("div", { class: "pending" }, el("b", { style: "color:var(--ink)" }, "Work in progress. "), "IBD is called for 21 of 22 chromosomes. Chromosome 4's file is corrupt both in the lab's shared copy and in a fresh download, so it is being fetched from another mirror. When it is done, PONDEROSA runs on all 22 chromosomes and this section shows how its calls compare with the documented pedigree."));
+    return;
+  }
+  const tot = K.by_type.reduce((a, r) => ({ n: a.n + r.n, f: a.f + r.found, d: a.d + r.degree_ok }), { n: 0, f: 0, d: 0 });
+  stats(host.appendChild(el("div", { class: "stats" })), [
+    ["samples", fmt(K.samples), "phased, GRCh37"],
+    ["documented relationships", fmt(K.documented), "between sequenced samples"],
+    ["found by PONDEROSA", pct(tot.f, tot.n), `${tot.f} of ${tot.n}`],
+    ["correct degree", pct(tot.d, tot.n), `${tot.d} of ${tot.n}`],
+  ]);
+  const t = el("table", {}, el("tr", {}, el("th", {}, "documented"), el("th", { class: "num" }, "pairs"), el("th", { class: "num" }, "found"), el("th", { class: "num" }, "correct degree"), el("th", { class: "num" }, "exact PO")));
+  K.by_type.forEach(r => t.append(el("tr", {}, el("td", {}, r.type), el("td", { class: "num" }, r.n), el("td", { class: "num" }, `${r.found} (${pct(r.found, r.n)})`), el("td", { class: "num" }, `${r.degree_ok} (${pct(r.degree_ok, r.n)})`), el("td", { class: "num" }, r.exact == null ? "" : `${r.exact} (${pct(r.exact, r.n)})`))));
+  const right = el("div", {}, el("h3", {}, "Close relatives not in the pedigree"), el("p", {}, `${fmt(K.undocumented_close)} first/second-degree calls involve pairs the pedigree does not list: candidate cryptic relatives (reanalyses of phase 3 have found unlisted relatives) or false positives.`),
+    el("div", { class: "tags" }, ...Object.entries(K.undocumented_by_call || {}).map(([k, v]) => el("span", { class: "tag" }, `${k}: ${v}`))));
+  host.append(el("div", { class: "two" }, el("div", {}, el("h3", {}, "By documented relationship"), t), right));
+  if (K.chromosomes && K.chromosomes.length) {
+    const mx = Math.max(...K.chromosomes.map(c => c[1]));
+    const b = el("div"); bars(b, K.chromosomes.map(([c, n]) => ({ label: "chr" + c, value: fmt(n), parts: [{ n, label: "hap-IBD segments", color: c === 21 ? css("--warn") : css("--av") }] })), mx);
+    host.append(el("details", {}, el("summary", { class: "muted", style: "cursor:pointer" }, "IBD segments per chromosome (chr21's excess is short pericentromeric segments removed by the 3 cM filter)"), b));
+  }
+  if (K.edges && K.edges.length) { host.append(el("h3", {}, "Close-relative calls vs the pedigree (editable)")); relGraph(host.appendChild(el("div")), K.edges); }
+}
+
+function recallTable(R) {
+  const t = el("table", {}, el("tr", {}, el("th", {}, "KING"), ...R.cols.map(c => el("th", { class: "num" }, c.replace("_", " ")))));
+  Object.entries(R.table).forEach(([k, r]) => t.append(el("tr", {}, el("td", {}, k), ...R.cols.map(c => {
+    const ok = CHECKDEG[k] === DEG[c]; return el("td", { class: "num" + (ok && r[c] ? " good" : "") }, r[c] ?? 0); }))));
+  return t;
+}
+
+function initMac() {
+  const M = DATA.macaque;
+  const steps = [
+    ["1 · Protected inputs", "Source VCF, KING and maps copied read-only into PONDEROSA_MACAQUE_INPUT (checksummed); project folders never written."],
+    ["2 · Map rescaled", `The pyrho (LD-based) map totalled ${M.map.raw_cM} cM, ~8× shorter than pedigree maps. Scaled ×${M.map.factor} to ${fmt(M.map.scaled_cM)} cM; IBD segments went from ${fmt(M.segments.before)} to ${fmt(M.segments.after)}.`],
+    ["3 · Simulation training", `Ped-sim families from KING-unrelated founders on the macaque map; ${fmt(M.training_pairs)} labelled pairs, all five 2nd-degree types (sexes assigned through a sex-specific map form).`],
+    ["4 · Phasing errors", "GLIMPSE imputation fragments real IBD; perfectly phased simulations do not. Switch errors calibrated on KING parent–offspring pairs are added to the simulations before retraining."],
+  ];
+  $("#mac-steps").append(...steps.map(([t, d]) => el("div", { class: "card" }, el("b", {}, t), el("p", {}, d))));
+  const host = $("#mac-body");
+  const v1 = M.v1.agreement, v2 = M.v2 && M.v2.agreement;
+  stats(host.appendChild(el("div", { class: "stats" })), [
+    ["animals", "138", "no parents or sexes recorded"],
+    ["map length", `${M.map.raw_cM} → ${fmt(M.map.scaled_cM)} cM`, "rescaled to pedigree estimates"],
+    ...(M.v1.recall ? [["KING relatives found · run 2", pct(M.v1.recall.found, M.v1.recall.total), `${M.v1.recall.found} of ${M.v1.recall.total} at the right degree`]] : []),
+    ["agree with KING · run 2", pct(v1.agree, v1.n), `${v1.agree} of ${v1.n} close calls`],
+    ...(v2 && M.v2.recall ? [["KING relatives found · run 3", pct(M.v2.recall.found, M.v2.recall.total), `${M.v2.recall.found} of ${M.v2.recall.total} at the right degree`]] : []),
+    v2 ? ["agree with KING · run 3", pct(v2.agree, v2.n), `${v2.agree} of ${v2.n} close calls (${M.switch_rate} switch errors/Mb)`] : ["retrained run", "pending", M.switch_rate != null ? `rate calibrated: ${M.switch_rate}/Mb` : "calibrated switch errors"],
+  ]);
+  const left = el("div", {}, el("h3", {}, "Run 2 (rescaled map) vs KING"), tableFrom(v1.table), el("p", { class: "footnote", style: "margin-top:6px" }, "Three KING parent–offspring pairs were called aunt/uncle: the classifier saw less IBD than it was trained on, the signature of phasing errors."),
+    ...(M.v1.recall ? [el("h3", { style: "margin-top:14px" }, "Where KING's relatives went"), recallTable(M.v1.recall),
+      el("p", { class: "footnote", style: "margin-top:6px" }, "Most KING 2nd-degree pairs were called 3rd or 4th degree: fragmented IBD makes relatives look more distant. Part of KING's 2nd-degree excess may also be background relatedness in a closed colony, which inflates KING kinship.")] : []));
+  const right = v2 ? el("div", {}, el("h3", {}, `Run 3 (+ ${M.switch_rate} switch errors / Mb) vs KING`), tableFrom(v2.table),
+      ...(M.v2.recall ? [el("h3", { style: "margin-top:14px" }, "Where KING's relatives went"), recallTable(M.v2.recall)] : [])) :
+    el("div", { class: "pending" }, el("b", { style: "color:var(--ink)" }, "Retrained run pending. "), M.switch_rate != null ? `Calibration done: ${M.switch_rate} switch errors per Mb makes simulated parent–offspring pairs look like the real KING ones (more, shorter segments). Retraining with that rate and rerunning PONDEROSA fills this panel in.` : "The calibration job measures the switch-error rate from KING parent–offspring pairs; retraining and the rerun fill this panel in.");
+  host.append(el("div", { class: "two" }, left, right));
+  if (v2) {
+    if (M.v2_diag) {
+      const D = M.v2_diag, t = el("table", {}, el("tr", {}, el("th", {}, "KING says"), ...D.median_by_king.cols.map(c => el("th", { class: "num" }, c))));
+      Object.entries(D.median_by_king.rows).forEach(([k, r]) => t.append(el("tr", {}, el("td", {}, k), ...r.map(v => el("td", { class: "num" }, fmt(v))))));
+      const ct = (rows, label) => { const x = el("table", {}, el("tr", {}, el("th", {}, label), el("th", { class: "num" }, "calls kept"), el("th", { class: "num" }, "KING agrees"), el("th", { class: "num" }, "precision")));
+        rows.forEach(([c, k, a]) => x.append(el("tr", {}, el("td", {}, c + " cM"), el("td", { class: "num" }, k), el("td", { class: "num" }, a), el("td", { class: "num" }, pct(a, k))))); return x; };
+      host.append(el("details", {}, el("summary", { class: "muted", style: "cursor:pointer" }, "Diagnostics: medians of PONDEROSA's close calls by KING verdict, and filters that were tried"),
+        el("div", { class: "two", style: "margin-top:10px" }, t, el("div", {}, ct(D.cutoffs.total_ibd, "min total IBD (2nd-degree calls)"), el("div", { style: "height:10px" }), ct(D.cutoffs.seglen, "min avg segment length")))));
+    }
+  }
+  if (M.calibration && M.calibration.length) host.append(el("details", {}, el("summary", { class: "muted", style: "cursor:pointer" }, "Switch-error calibration log"), el("div", { class: "tree" }, M.calibration.join("\n"))));
+  const useV2 = M.v2 && M.v2.edges && M.v2.edges.length, edges = useV2 ? M.v2.edges : M.v1.edges;
+  if (edges && edges.length) { host.append(el("h3", {}, `Close-relative calls vs KING, run ${useV2 ? 3 : 2} (editable)`)); relGraph(host.appendChild(el("div")), edges); }
+}
+
+function initAccuracy() {
+  const S = DATA.sacmega, K = DATA.kg, M = DATA.macaque;
+  const rows = [];
+  rows.push({ name: "SacMEGA · July (duplicates in)", ref: "KING", ...S.original.agreement, recall: null });
+  rows.push({ name: "SacMEGA · deduplicated", ref: "KING", ...S.dedup.agreement, recall: [S.recall.found, S.recall.king_close] });
+  if (K && K.status === "done") {
+    const close = K.by_type.filter(r => r.type === "PO" || r.type === "sibling" || r.type === "2nd");
+    const n = close.reduce((s, r) => s + r.n, 0), f = close.reduce((s, r) => s + r.found, 0), dg = close.reduce((s, r) => s + r.degree_ok, 0);
+    const docCalls = K.agreement ? K.agreement.n - (K.undocumented_close || 0) : null;
+    rows.push({ name: "1000 Genomes phase 3", ref: "pedigree", n: K.agreement ? K.agreement.n : null, agree: K.agreement ? K.agreement.agree : null, recall: [f, n], degreeOfFound: [dg, n] });
+  } else rows.push({ name: "1000 Genomes phase 3", ref: "pedigree", pending: true });
+  rows.push({ name: "Macaques · run 2 (rescaled map)", ref: "KING", ...M.v1.agreement, recall: M.v1.recall ? [M.v1.recall.found, M.v1.recall.total] : null });
+  if (M.v2) rows.push({ name: "Macaques · run 3 (phasing errors)", ref: "KING", ...M.v2.agreement, recall: M.v2.recall ? [M.v2.recall.found, M.v2.recall.total] : null });
+  else rows.push({ name: "Macaques · run 3 (phasing errors)", ref: "KING", pending: true });
+  const t = el("table", {}, el("tr", {}, el("th", {}, "dataset"), el("th", {}, "check"), el("th", { class: "num" }, "close calls"), el("th", { class: "num" }, "precision (degree agrees)"), el("th", { class: "num" }, "recall (relatives found)")));
+  rows.forEach(r => t.append(el("tr", {}, el("td", {}, r.name), el("td", {}, r.ref),
+    el("td", { class: "num" }, r.pending ? "pending" : fmt(r.n)),
+    el("td", { class: "num " + (r.pending ? "" : r.agree / r.n > .9 ? "good" : r.agree / r.n > .7 ? "warnc" : "bad") }, r.pending || r.n == null ? "–" : `${pct(r.agree, r.n)} (${r.agree}/${r.n})`),
+    el("td", { class: "num" }, r.recall ? `${pct(r.recall[0], r.recall[1])} (${r.recall[0]}/${r.recall[1]})` : "–"))));
+  $("#acc-table").append(t);
+  const b = el("div", { style: "margin-top:10px" });
+  bars(b, rows.filter(r => !r.pending && r.n).map(r => ({ label: r.name, value: pct(r.agree, r.n), parts: [{ n: r.agree, label: "agrees", color: css("--ok") }, { n: r.n - r.agree, label: "disagrees", color: css("--dup") }].map(p => ({ ...p, n: 100 * p.n / r.n })) })), 100);
+  $("#acc-bars").append(b);
+}
+
+function initTakeaways() {
+  const M = DATA.macaque;
+  const T = [
+    ["Check the samples first", "SacMEGA's apparent errors were 154 pairs of duplicated DNA. Duplicate QC and KING cross-checks belong at the start of every run."],
+    ["Calls are right once inputs are clean", "After deduplication every SacMEGA close-relative call agreed with KING, and 97% of KING's close relatives were found."],
+    ["Maps must be on the right scale", "An LD-based macaque map ~8× too short hid almost all real IBD (1,841 vs 134,053 segments). Rescale LD maps to a pedigree-based length."],
+    ["Train on data that looks like yours", "Simulated families are perfectly phased; imputed data are not. Adding calibrated phasing errors to the simulations raised macaque recall four-fold (16 → 64 of 140 KING relatives)."],
+    ["A new species needs its own truth set", "In the macaques, PONDEROSA and KING disagree on ~80 pairs that look genuinely related by IBD. Resolving that needs the colony pedigree, not another filter."],
+    ["Degree from KING, type from PONDEROSA", "KING is robust for degree; PONDEROSA adds the specific relationship (aunt vs half-sister vs grandparent) and whole family trees."],
+    ["One command per dataset", "ponderosa run checks inputs and submits the full pipeline; species: macaque adapts it to non-human genomes."],
+  ];
+  $("#takeaways-cards").append(...T.map(([t, d]) => el("div", { class: "card" }, el("b", {}, t), el("p", {}, d))));
+}
+
+// ------------------------------------------------------------------ macaque runs, hypotheses, conclusion
+function initMacRuns() {
+  const M = DATA.macaque, v1 = M.v1.agreement, v2 = M.v2 && M.v2.agreement, r1 = M.v1.recall, r2 = M.v2 && M.v2.recall;
+  const run = (k, title, what, stats, verdict, color) => el("div", { class: "run", style: `border-top:3px solid ${css(color)}` },
+    el("span", { class: "k" }, k), el("b", {}, title), el("p", {}, what),
+    el("dl", {}, ...stats.flatMap(([a, b]) => [el("dt", {}, a), el("dd", {}, b)])),
+    el("div", { class: "verdict" }, verdict));
+  $("#runs").append(
+    run("Run 1", "Raw LD-based map", `hap-IBD on the pyrho recombination map as supplied (${M.map.raw_cM} cM in total).`,
+      [["map length", `${M.map.raw_cM} cM`], ["IBD segments, all pairs", fmt(M.segments.before)], ["classified", "no: stopped at the IBD step"]],
+      "Far too little IBD for a breeding colony. The LD map was ~8× shorter than pedigree-based macaque maps, so real segments fell under the 3 cM minimum.", "--dup"),
+    run("Run 2", "Rescaled map + simulation training", `Map scaled ×${M.map.factor} to ${fmt(M.map.scaled_cM)} cM; classifier trained on Ped-sim families built from the animals' own genomes. Fixes along the way: KING ID format, a sex-specific map so simulated sexes vary.`,
+      [["IBD segments", fmt(M.segments.after)], ["close calls", v1.n], ["agree with KING", `${pct(v1.agree, v1.n)} (${v1.agree}/${v1.n})`], ["KING relatives found", r1 ? `${pct(r1.found, r1.total)} (${r1.found}/${r1.total})` : "–"]],
+      "Calls were mostly right, but most relatives were missed: KING 2nd-degree pairs came out as 3rd/4th degree, and 3 KING parent–offspring pairs as aunt/uncle.", "--warn"),
+    run("Run 3", "+ calibrated phasing errors", `Switch errors added to the simulated genomes at ${M.switch_rate ?? "–"}/Mb, the rate at which simulated parent–offspring pairs match the real KING ones; then retrained and rerun.`,
+      v2 ? [["close calls", v2.n], ["agree with KING", `${pct(v2.agree, v2.n)} (${v2.agree}/${v2.n})`], ["KING relatives found", r2 ? `${pct(r2.found, r2.total)} (${r2.found}/${r2.total})` : "–"], ["parent–offspring found", "6 of 12 (was 1)"]] : [["status", "pending"]],
+      "Recall rose four-fold, but 85 calls now disagree with KING; 81 of them are pairs KING calls 3rd degree or unrelated.", "--fs"));
+  const H = [
+    ["H1", "Run 2 missed relatives because GLIMPSE phasing errors split real IBD into short pieces, which perfectly phased simulations never show.",
+      "Add calibrated switch errors to the simulations and retrain (run 3).", "More relatives found, without new false calls.",
+      "Relatives found 16 → 64 of 140; but close calls 25 → 149, with 85 KING disagreements.", "partly supported", "--warn"],
+    ["H2", "The extra calls are old background IBD from the colony's small founder population, not recent relatives.",
+      "Compare the segments of disputed pairs with KING-confirmed relatives.", "Disputed pairs: more, shorter segments.",
+      "Same median segment length (11.5 vs 10.5 cM) and fewer segments, not more (57 vs 70). Not the signature of old background IBD.", "rejected", "--dup"],
+    ["H3", "A minimum total IBD separates real 2nd-degree relatives from the disputed pairs.",
+      "Apply 500–900 cM cutoffs to 2nd-degree calls.", "Precision rises with little recall loss.",
+      "Disputed pairs share as much IBD (median 613 vs 685 cM). 900 cM reaches 73% precision but keeps 8 of 56 real pairs.", "rejected", "--dup"],
+    ["H4", "A minimum average segment length separates them.",
+      "Apply 7–12 cM average-length cutoffs.", "Precision rises.",
+      "Precision falls (43% → 24%): KING-confirmed pairs are removed as fast as disputed ones.", "rejected", "--dup"],
+  ];
+  const t = el("table", {}, el("tr", {}, el("th", {}, ""), el("th", {}, "hypothesis"), el("th", {}, "test"), el("th", {}, "expected"), el("th", {}, "what happened"), el("th", {}, "verdict")));
+  H.forEach(([id, h, test, exp, got, v, c]) => t.append(el("tr", {}, el("td", { class: "mono" }, id), el("td", {}, h), el("td", {}, test), el("td", {}, exp), el("td", {}, got), el("td", {}, el("span", { class: "pill", style: `color:${css(c)}` }, v)))));
+  $("#hyp").append(el("div", { style: "overflow-x:auto" }, t));
+  $("#concl").append(el("h3", {}, "Conclusion"),
+    el("p", {}, "PONDEROSA runs end to end on macaques, and training on realistically noisy simulations was the change that mattered: it turned a classifier that missed 9 in 10 KING relatives into one that finds nearly half of them. The 85 disputed calls are not explained by background IBD or by weak evidence: their IBD looks like that of KING-confirmed relatives in every measure we checked."),
+    el("p", {}, "That leaves two explanations we cannot tell apart from the genetic data alone: KING under-estimates kinship in this colony (its robust estimator was built for human population structure, and these animals may have mixed Indian/Chinese ancestry), or the imputed genotypes create long false IBD between some animals. The colony pedigree decides between them, which is why the pedigree viewer can load it."));
+}
+
+// ------------------------------------------------------------------ confidence + next steps
+function initNonHuman() {
+  const C = [
+    ["Runs on a new species", 4, "high", "Species preset, map length, 20 autosomes, simulation training from the animals' own genomes: all worked on the first real non-human dataset."],
+    ["Input diagnostics", 4, "high", "Problems were caught by PONDEROSA's own checks and summaries: the short map (segment counts), missing sexes in training, KING ID mismatch, phasing error (calibration)."],
+    ["Parent–offspring and full siblings", 2, "moderate", "Run 3 finds 6 of 12 KING parent–offspring pairs; 4 of 8 PO calls are KING PO, the others are KING 2nd degree. First-degree IBD is unmistakable, but imputation noise blurs it."],
+    ["2nd-degree detection", 2, "moderate–low", "56 of 126 KING 2nd-degree pairs found; 85 calls in dispute. Depends on which of KING or PONDEROSA the pedigree supports."],
+    ["Specific 2nd-degree type (GP vs AV vs HS)", 1, "low", "Run 2 called aunt/uncle and run 3 called grandparent for the same kind of pairs. Without sexes or ages the type is not identifiable from IBD alone."],
+    ["Family trees", 1, "low", "Without sexes or ages, the largest macaque family has 10 equally likely trees (each ~10%). Trees become informative once sex and birth year are supplied."],
+  ];
+  const lvlColor = n => css(n >= 4 ? "--ok" : n >= 2 ? "--warn" : "--dup");
+  $("#conf").append(el("div", { class: "conf" }, ...C.map(([lab, n, lvl, why]) => el("div", { class: "confrow" },
+    el("span", { class: "lab" }, lab), el("div", { class: "meter" }, ...[1, 2, 3, 4].map(i => el("i", { style: i <= n ? `background:${lvlColor(n)}` : "" }))),
+    el("span", { class: "why" }, why), el("span", { class: "lvl", style: `color:${lvlColor(n)}` }, lvl)))),
+    el("p", { class: "footnote", style: "margin-top:10px" }, "Overall: PONDEROSA is ready to run on non-human data and to produce candidate relatives, but its macaque accuracy is not yet measured against a real pedigree, so calls should be treated as hypotheses."));
+  const N = [
+    ["Check against the colony pedigree.", "Load CNPRC breeding records into the pedigree viewer: it scores PONDEROSA and KING on the same pairs and settles the 85 disputed calls."],
+    ["Add sex and birth year for each animal.", "Both are in colony records. Sex resolves maternal vs paternal relationships and ages resolve grandparent vs aunt/uncle; the family trees depend on them."],
+    ["Check whether disputed pairs cluster on a few animals.", "One low-quality sample caused all of SacMEGA's misses. Imputation quality (coverage, GLIMPSE INFO) per animal would show the same here."],
+    ["Train with the pedigree, not just simulations.", "Once true relationships are known, PONDEROSA can train on real macaque pairs, which carry the real imputation noise."],
+    ["Use a pedigree-based macaque map.", "The rescaling to 2,357 cM fixed the total length but keeps the LD map's local shape; a pedigree map would fix both."],
+  ];
+  $("#next").append(...N.map(([b, t]) => el("li", {}, el("b", {}, b), " ", t)));
+}
+
+// ------------------------------------------------------------------ pedigree viewer
+const PV = { sets: [], ds: 0, fam: 0, tree: 0, view: "tree", sel: null, colony: null, pos: null };
+
+function kinshipEngine(ped) {
+  // ped: Map id -> {sire, dam}. Kinship on ancestors within 7 generations of the queried animals.
+  const memo = new Map(), order = new Map();
+  const ord = id => { if (!id || !ped.has(id)) return -1; if (order.has(id)) return order.get(id); order.set(id, 0);
+    const r = ped.get(id); const o = 1 + Math.max(ord(r.sire), ord(r.dam)); order.set(id, o); return o; };
+  const phi = (a, b, depth = 0) => {
+    if (!a || !b || !ped.has(a) || !ped.has(b) || depth > 14) return 0;
+    const k = a < b ? a + "|" + b : b + "|" + a; if (memo.has(k)) return memo.get(k);
+    let v;
+    if (a === b) { const r = ped.get(a); v = 0.5 * (1 + phi(r.sire, r.dam, depth + 1)); }
+    else { if (ord(a) < ord(b)) [a, b] = [b, a]; const r = ped.get(a); v = 0.5 * (phi(r.sire, b, depth + 1) + phi(r.dam, b, depth + 1)); }
+    memo.set(k, v); return v;
+  };
+  const parents = id => { const r = ped.get(id); return r ? [r.sire, r.dam].filter(Boolean) : []; };
+  const rel = (a, b) => {
+    if (!ped.has(a) || !ped.has(b)) return null;
+    const f = phi(a, b), pa = parents(a), pb = parents(b);
+    let type = null;
+    if (pa.includes(b) || pb.includes(a)) type = "PO";
+    else if (pa.length === 2 && pb.length === 2 && pa.every(x => pb.includes(x))) type = "FS";
+    else if (pa.some(x => pb.includes(x))) type = "HS";
+    else if (pa.some(x => parents(x).includes(b)) || pb.some(x => parents(x).includes(a))) type = "GP";
+    else if (pa.some(x => parents(x).some(g => parents(b).includes(g))) || pb.some(x => parents(x).some(g => parents(a).includes(g)))) type = "AV";
+    const deg = f >= 0.177 ? "1st" : f >= 0.0884 ? "2nd" : f >= 0.0442 ? "3rd" : "none";
+    return { phi: f, deg: type === "PO" || type === "FS" ? "1st" : ["HS", "GP", "AV"].includes(type) && deg !== "1st" ? "2nd" : deg, type: type || (deg === "none" ? "unrelated/distant" : deg + " degree") };
+  };
+  return { phi, rel };
+}
+
+function parseTable(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith("##"));
+  const sep = lines[0].includes("\t") ? "\t" : lines[0].includes(",") ? "," : /\s+/;
+  const head = lines[0].replace(/^#/, "").split(sep).map(h => h.trim());
+  return { head, rows: lines.slice(1).map(l => { const c = l.split(sep); const o = {}; head.forEach((h, i) => o[h] = (c[i] ?? "").trim()); return o; }) };
+}
+
+function loadColony(text, name) {
+  const { head, rows } = parseTable(text), low = head.map(h => h.toLowerCase());
+  const pick = names => { const i = low.findIndex(h => names.includes(h)); return i < 0 ? null : head[i]; };
+  const cId = pick(["id", "animal", "animal_id", "animalid", "iid", "individual"]), cS = pick(["sire", "father", "pat", "sire_id", "fid_father"]), cD = pick(["dam", "mother", "mat", "dam_id"]), cX = pick(["sex", "gender"]);
+  if (!cId || (!cS && !cD)) throw new Error(`${name}: need columns id + sire/dam (found: ${head.join(", ")})`);
+  const clean = v => !v || ["0", "na", "nan", ".", "-", "unknown", "none"].includes(v.toLowerCase()) ? null : v;
+  const ped = new Map();
+  rows.forEach(r => { const id = clean(r[cId]); if (!id) return; const sx = cX ? (r[cX] || "").toLowerCase() : "";
+    ped.set(id, { sire: clean(r[cS]), dam: clean(r[cD]), sex: ["1", "m", "male"].includes(sx) ? 1 : ["2", "f", "female"].includes(sx) ? 2 : 0 }); });
+  PV.colony = { ped, name, eng: kinshipEngine(ped) };
+}
+
+function loadPairsTable(text, name) {
+  const { head, rows } = parseTable(text);
+  if (!head.includes("id1") || !head.includes("id2")) throw new Error(`${name}: not a PONDEROSA pair table`);
+  const S = PV.sets[PV.ds], kcol = head.includes("king_InfType") ? "king_InfType" : null;
+  S.calls = rows.filter(r => r.pred_rel).map(r => ({ a: r.id1, b: r.id2, rel: r.pred_rel }));
+  if (kcol) { S.king = {}; rows.forEach(r => { if (r[kcol]) S.king[[r.id1, r.id2].sort().join("|")] = r[kcol]; }); }
+  S.label += " + " + name;
+}
+
+function pvFiles(files) {
+  const msgs = [];
+  const rank = f => f.name.endsWith(".json") ? 0 : 1;   // pedigrees first, so pair tables attach to the new run
+  Promise.all([...files].map(f => f.text().then(t => ({ f, t })))).then(list => list.sort((x, y) => rank(x.f) - rank(y.f)).forEach(({ f, t }) => {
+    try {
+      if (f.name.endsWith(".json")) {
+        const j = JSON.parse(t); if (!j.families) throw new Error(`${f.name}: no families`);
+        PV.sets.push({ key: "loaded" + PV.sets.length, label: f.name, king: {}, calls: [], families: j.families.map(fm => ({ id: fm.family_id, members: fm.members,
+          trees: fm.trees.slice(0, 5).map(tr => ({ rank: tr.rank, p: tr.relative_probability, ll: tr.log_likelihood,
+            nodes: tr.nodes.map(n => ({ id: n.id, s: n.sampled ? 1 : 0, sex: n.sex, f: n.father, m: n.mother })),
+            pairs: tr.pairs.filter(q => q.observed || ["1st", "2nd", "3rd"].includes(q.degree)).map(q => ({ a: q.id1, b: q.id2, imp: q.implied, deg: q.degree, call: q.ponderosa_call, prob: q.ponderosa_prob })) })) })) });
+        PV.ds = PV.sets.length - 1; PV.fam = 0; PV.tree = 0; msgs.push(`Loaded ${j.families.length} families from ${f.name}.`);
+      } else if (/id1/.test(t.slice(0, 400))) { loadPairsTable(t, f.name); msgs.push(`Loaded calls${PV.sets[PV.ds].king ? " and KING verdicts" : ""} from ${f.name}.`); }
+      else { loadColony(t, f.name); msgs.push(`Colony pedigree: ${PV.colony.ped.size} animals from ${f.name}.`); PV.view = "colony"; }
+    } catch (e) { msgs.push("⚠ " + e.message); }
+  })).then(() => { PV.pos = null; PV.vb = null; pvRender(); PV.msg.textContent = msgs.join(" "); });
+}
+
+function pedLayout(nodes) {
+  // nodes: [{id, f, m, ...}] -> positions {id: [x, y]}
+  const by = new Map(nodes.map(n => [n.id, n])), gen = new Map();
+  nodes.forEach(n => gen.set(n.id, 0));
+  for (let it = 0; it < 30; it++) {
+    let ch = false;
+    for (const n of nodes) {
+      const ps = [n.f, n.m].filter(x => by.has(x));
+      for (const p of ps) if (gen.get(n.id) < gen.get(p) + 1) { gen.set(n.id, gen.get(p) + 1); ch = true; }
+      if (ps.length === 2) { const g = Math.max(gen.get(ps[0]), gen.get(ps[1])); ps.forEach(p => { if (gen.get(p) < g) { gen.set(p, g); ch = true; } }); }
+    }
+    if (!ch) break;
+  }
+  // pull childless founders down next to their spouse/children is handled above; group rows
+  const rows = new Map(); nodes.forEach(n => { const g = gen.get(n.id); if (!rows.has(g)) rows.set(g, []); rows.get(g).push(n.id); });
+  const G = [...rows.keys()].sort((a, b) => a - b), x = new Map();
+  const kids = new Map(); nodes.forEach(n => [n.f, n.m].forEach(p => { if (by.has(p)) { if (!kids.has(p)) kids.set(p, []); kids.get(p).push(n.id); } }));
+  const spouse = new Map(); nodes.forEach(n => { if (by.has(n.f) && by.has(n.m)) { spouse.set(n.f, n.m); spouse.set(n.m, n.f); } });
+  const place = () => G.forEach(g => { const r = rows.get(g); r.forEach((id, i) => x.set(id, i - (r.length - 1) / 2)); });
+  place();
+  const mean = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
+  for (let it = 0; it < 8; it++) {
+    for (const g of (it % 2 ? [...G].reverse() : G)) {
+      const r = rows.get(g);
+      const key = id => { const n = by.get(id); const up = mean([n.f, n.m].filter(p => by.has(p)).map(p => x.get(p))); const dn = mean((kids.get(id) || []).map(k => x.get(k)));
+        return (it % 2 ? dn ?? up : up ?? dn) ?? x.get(id); };
+      const k = new Map(r.map(id => [id, key(id)]));
+      r.sort((a, b) => k.get(a) - k.get(b));
+      // keep spouses adjacent
+      const out = []; r.forEach(id => { if (out.includes(id)) return; out.push(id); const s = spouse.get(id); if (s && r.includes(s) && !out.includes(s)) out.push(s); });
+      rows.set(g, out); place();
+    }
+  }
+  const pos = {}; G.forEach((g, gi) => rows.get(g).forEach(id => pos[id] = [x.get(id) * 86, gi * 110]));
+  return pos;
+}
+
+function pvTreeNodes() {
+  const S = PV.sets[PV.ds], F = S.families[PV.fam];
+  if (PV.view === "colony" && PV.colony) {
+    const ped = PV.colony.ped, keep = new Map(), depthMax = 3;
+    const add = (id, d) => { if (!id || !ped.has(id) || (keep.has(id) && keep.get(id) <= d)) return; keep.set(id, d); if (d < depthMax) { const r = ped.get(id); add(r.sire, d + 1); add(r.dam, d + 1); } };
+    F.members.forEach(m => add(m, 0));
+    const mem = new Set(F.members), geno = new Set(S.animals || F.members);
+    return { nodes: [...keep.keys()].map(id => { const r = ped.get(id); return { id, s: geno.has(id) ? 1 : 0, member: mem.has(id), sex: r.sex, f: keep.has(r.sire) ? r.sire : null, m: keep.has(r.dam) ? r.dam : null }; }),
+      missing: F.members.filter(m => !ped.has(m)) };
+  }
+  const T = F.trees[PV.tree]; return { nodes: T.nodes.map(n => ({ ...n, member: n.s === 1 })), missing: [] };
+}
+
+function pvRender() {
+  const S = PV.sets[PV.ds], F = S.families[Math.min(PV.fam, S.families.length - 1)];
+  // selectors
+  PV.dsSel.replaceChildren(...PV.sets.map((d, i) => el("option", { value: i }, d.label))); PV.dsSel.value = PV.ds;
+  PV.famSel.replaceChildren(...S.families.map((f, i) => el("option", { value: i }, `${f.id} · ${f.members.length} animals${f.trees.length ? "" : " (not searched)"}`))); PV.famSel.value = PV.fam;
+  PV.treeSel.replaceChildren(...F.trees.map((t, i) => el("option", { value: i }, `tree #${t.rank} · p = ${(+t.p).toFixed(3)}`))); PV.treeSel.value = PV.tree;
+  PV.viewBtn.disabled = !PV.colony; PV.viewBtn.textContent = PV.view === "colony" ? "show PONDEROSA tree" : "show colony pedigree";
+  PV.treeSel.disabled = PV.view === "colony";
+  if (!F.trees.length && PV.view !== "colony") { PV.g.replaceChildren(); PV.side.replaceChildren(el("p", { class: "muted" }, "This family was too large to search.")); return; }
+  const { nodes, missing } = pvTreeNodes();
+  const pos = PV.pos && PV.pos.key === `${PV.ds}|${PV.fam}|${PV.tree}|${PV.view}` ? PV.pos.p : pedLayout(nodes);
+  PV.pos = { key: `${PV.ds}|${PV.fam}|${PV.tree}|${PV.view}`, p: pos };
+  const by = new Map(nodes.map(n => [n.id, n])), g = PV.g; g.replaceChildren();
+  // relationship colouring relative to the selected animal
+  const T = F.trees[PV.tree], callOf = new Map();
+  const pairKey = (a, b) => [a, b].sort().join("|");
+  (T ? T.pairs : []).forEach(q => { if (q.call) callOf.set(pairKey(q.a, q.b), q); });
+  S.calls.forEach(c => { const k = pairKey(c.a, c.b); if (!callOf.has(k)) callOf.set(k, { call: c.rel }); });
+  // lines
+  const fam = new Map();
+  nodes.forEach(n => { if (by.has(n.f) || by.has(n.m)) { const k = (by.has(n.f) ? n.f : "") + "+" + (by.has(n.m) ? n.m : ""); if (!fam.has(k)) fam.set(k, []); fam.get(k).push(n.id); } });
+  const L = (x1, y1, x2, y2, dash) => g.append(sv("line", { x1, y1, x2, y2, stroke: css("--ink-faint"), "stroke-width": 1.3, ...(dash ? { "stroke-dasharray": "3 3" } : {}) }));
+  fam.forEach((kidsIds, k) => {
+    const [f, m] = k.split("+"); const ps = [f, m].filter(Boolean).map(p => pos[p]);
+    const px = ps.reduce((s, p) => s + p[0], 0) / ps.length, py = ps[0][1];
+    if (ps.length === 2) L(ps[0][0], py, ps[1][0], py);
+    const ky = Math.min(...kidsIds.map(c => pos[c][1])), mid = py + (ky - py) / 2;
+    L(px, py, px, mid);
+    const xs = kidsIds.map(c => pos[c][0]); L(Math.min(px, ...xs), mid, Math.max(px, ...xs), mid);
+    kidsIds.forEach(c => L(pos[c][0], mid, pos[c][0], pos[c][1] - 14));
+  });
+  // nodes
+  for (const n of nodes) {
+    const [x, y] = pos[n.id], sel = PV.sel === n.id;
+    let fill = n.s ? css("--ink-soft") : "none", stroke = n.s ? "#0b0e0c" : css("--ink-faint");
+    if (PV.view === "colony" && n.member) fill = css("--fs");
+    if (PV.sel && PV.sel !== n.id) { const q = callOf.get(pairKey(PV.sel, n.id)); if (q && q.call && REL[q.call]) fill = relColor(q.call); }
+    const gg = sv("g", { class: "pn", transform: `translate(${x},${y})` }); gg.dataset.id = n.id;
+    const st = { fill, stroke: sel ? css("--ink") : stroke, "stroke-width": sel ? 3 : 1.5, ...(n.s ? {} : { "stroke-dasharray": "3 2" }) };
+    gg.append(n.sex === 1 ? sv("rect", { x: -11, y: -11, width: 22, height: 22, rx: 2, ...st }) : n.sex === 2 ? sv("circle", { r: 12, ...st }) : sv("path", { d: "M0,-14 L14,0 L0,14 L-14,0 Z", ...st }));
+    const t = sv("text", { y: 27, "text-anchor": "middle" }); t.textContent = n.id; if (!n.s) t.style.opacity = .55; gg.append(t);
+    g.append(gg);
+  }
+  // fit
+  const xs = nodes.map(n => pos[n.id][0]), ys = nodes.map(n => pos[n.id][1]);
+  if (!PV.vb || PV.vbKey !== PV.pos.key) { const pad = 50, w = Math.max(...xs) - Math.min(...xs) + 2 * pad, h = Math.max(...ys) - Math.min(...ys) + 2 * pad + 20;
+    PV.vb = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(w, 300), Math.max(h, 200)]; PV.vbKey = PV.pos.key; }
+  PV.svg.setAttribute("viewBox", PV.vb.join(" "));
+  pvSide(S, F, T, callOf, missing);
+}
+
+function pvSide(S, F, T, callOf, missing) {
+  const side = PV.side; side.replaceChildren();
+  const truth = (a, b) => PV.colony ? PV.colony.eng.rel(a, b) : null;
+  const king = (a, b) => S.king[[a, b].sort().join("|")];
+  if (PV.view === "tree" && T) side.append(el("h4", {}, "this tree"), el("p", { class: "muted" }, `Rank ${T.rank} of ${F.trees.length} shown · relative probability ${(+T.p).toFixed(3)} · ${T.nodes.filter(n => !n.s).length} unsampled ancestors added.`));
+  if (PV.view === "colony") side.append(el("h4", {}, "colony pedigree"), el("p", { class: "muted" }, `${PV.colony.name}: family members (green) and up to 3 generations of recorded ancestors. ${missing.length ? missing.length + " member(s) not in the records: " + missing.join(", ") : "All members found in the records."}`));
+  if (PV.sel) {
+    const rows = [];
+    const others = new Set(F.members.filter(m => m !== PV.sel));
+    S.calls.forEach(c => { if (c.a === PV.sel) others.add(c.b); if (c.b === PV.sel) others.add(c.a); });
+    for (const o of others) {
+      const q = callOf.get([PV.sel, o].sort().join("|")), imp = T && T.pairs.find(p => (p.a === PV.sel && p.b === o) || (p.b === PV.sel && p.a === o));
+      const tr = truth(PV.sel, o);
+      if (!q && !tr && !king(PV.sel, o)) continue;
+      rows.push(el("tr", {}, el("td", {}, o), el("td", { style: q && REL[q.call] ? `color:${relColor(q.call)}` : "" }, q ? q.call : "–"),
+        el("td", {}, imp && imp.imp !== "none" ? imp.imp : "–"), el("td", {}, king(PV.sel, o) || "–"), ...(PV.colony ? [el("td", {}, tr ? `${tr.type} (φ ${tr.phi.toFixed(3)})` : "not in records")] : [])));
+    }
+    side.append(el("h4", {}, `relationships of ${PV.sel}`), rows.length ? el("table", {}, el("tr", {}, el("th", {}, "with"), el("th", {}, "call"), el("th", {}, "tree"), el("th", {}, "KING"), ...(PV.colony ? [el("th", {}, "colony")] : [])), ...rows) : el("p", { class: "muted" }, "No calls with this animal."));
+  } else side.append(el("p", { class: "muted" }, "Click an animal to list its relationships. Drag animals to tidy the layout; drag the background to pan, scroll to zoom."));
+  if (PV.colony) side.append(pvScore(S));
+}
+
+function pvScore(S) {
+  // Score PONDEROSA and KING against the colony pedigree on every pair either one called close.
+  const eng = PV.colony.eng, ped = PV.colony.ped, box = el("div");
+  const pairs = new Map();
+  S.calls.forEach(c => pairs.set([c.a, c.b].sort().join("|"), { call: c.rel }));
+  Object.entries(S.king).forEach(([k, v]) => { pairs.set(k, { ...(pairs.get(k) || {}), king: v }); });
+  let n = 0, pOk = 0, kOk = 0, kN = 0, disputed = 0, dPon = 0, dKing = 0, missingIds = 0;
+  for (const [k, r] of pairs) {
+    const [a, b] = k.split("|"); if (!ped.has(a) || !ped.has(b)) { missingIds++; continue; }
+    const t = eng.rel(a, b), td = t.deg === "none" ? "none" : t.deg; n++;
+    const pd = r.call ? DEG[r.call] : null, kd = r.king ? CHECKDEG[r.king] : null;
+    if (pd && pd === td) pOk++;
+    if (kd && kd !== "missing") { kN++; if ((kd === td) || (kd === "none" && td === "none")) kOk++; }
+    if (pd && ["1st", "2nd"].includes(pd) && kd && kd !== pd) { disputed++; if (pd === td) dPon++; else if (kd === td || (kd === "none" && td === "none")) dKing++; }
+  }
+  let recall = null;
+  if (S.animals) {
+    const geno = S.animals.filter(x => ped.has(x)), called = new Set(S.calls.map(c => [c.a, c.b].sort().join("|"))); let tot = 0, found = 0;
+    if (geno.length <= 600) for (let i = 0; i < geno.length; i++) for (let j = i + 1; j < geno.length; j++) {
+      const t = eng.rel(geno[i], geno[j]); if (t.deg !== "1st" && t.deg !== "2nd") continue; tot++;
+      const k = [geno[i], geno[j]].sort().join("|"); if (called.has(k)) { const c = S.calls.find(c => [c.a, c.b].sort().join("|") === k); if (DEG[c.rel] === t.deg) found++; }
+    }
+    recall = { tot, found, geno: geno.length };
+  }
+  const row = (a, b) => [el("span", {}, a), el("b", {}, b)];
+  box.append(el("h4", {}, "scored against the colony pedigree"), el("div", { class: "pv-score" },
+    ...row("pairs scored", n), ...row("PONDEROSA right degree", `${pOk}/${n} (${pct(pOk, n)})`), ...row("KING right degree", kN ? `${kOk}/${kN} (${pct(kOk, kN)})` : "–"),
+    ...row("disputed (PONDEROSA close, KING differs)", disputed), ...row("  … pedigree sides with PONDEROSA", dPon), ...row("  … pedigree sides with KING", dKing),
+    ...(recall ? row(`true 1st/2nd pairs found (${recall.geno} genotyped animals in records)`, `${recall.found}/${recall.tot} (${pct(recall.found, recall.tot)})`) : [])),
+    el("p", { class: "pv-msg" }, `Degree from pedigree kinship (≥0.177 1st, ≥0.088 2nd, ≥0.044 3rd), with up to 7 generations. Inbreeding raises kinship, so treat borderline pairs with care.${missingIds ? ` ${missingIds} pairs skipped: animal not in the records.` : ""}`));
+  return box;
+}
+
+function initPedigree() {
+  PV.sets = JSON.parse(JSON.stringify(DATA.pedigrees || []));
+  const host = $("#pv");
+  if (!PV.sets.length) { host.append(el("div", { class: "pending" }, "No pedigree output in this build.")); return; }
+  const bar = el("div", { class: "ge-bar" });
+  PV.dsSel = el("select", { title: "run" }); PV.famSel = el("select", { title: "family" }); PV.treeSel = el("select", { title: "ranked tree" });
+  PV.dsSel.onchange = () => { PV.ds = +PV.dsSel.value; PV.fam = 0; PV.tree = 0; PV.sel = null; pvRender(); };
+  PV.famSel.onchange = () => { PV.fam = +PV.famSel.value; PV.tree = 0; PV.sel = null; pvRender(); };
+  PV.treeSel.onchange = () => { PV.tree = +PV.treeSel.value; pvRender(); };
+  PV.viewBtn = el("button", {}, "show colony pedigree"); PV.viewBtn.onclick = () => { PV.view = PV.view === "colony" ? "tree" : "colony"; pvRender(); };
+  const fit = el("button", {}, "fit / reset layout"); fit.onclick = () => { PV.pos = null; PV.vb = null; pvRender(); };
+  const inp = el("input", { type: "file", multiple: "", accept: ".json,.tsv,.txt,.csv,.ped" }); inp.onchange = () => { pvFiles(inp.files); inp.value = ""; };
+  bar.append(PV.dsSel, PV.famSel, PV.treeSel, el("span", { class: "sep" }), PV.viewBtn, fit, el("span", { class: "sep" }), el("label", { class: "file" }, "load colony pedigree / PONDEROSA files…", inp));
+  PV.msg = el("div", { class: "pv-msg", style: "padding:6px 10px;border-bottom:1px solid var(--rule)" }, "Colony pedigree columns: id, sire, dam (sex optional). Missing parents as blank, 0 or NA.");
+  PV.svg = sv("svg", { tabindex: "0" }); PV.g = sv("g"); PV.svg.append(PV.g);
+  PV.side = el("div", { class: "pv-side" });
+  host.append(el("div", { class: "ge pv" }, bar, PV.msg, el("div", { class: "pv-main" }, PV.svg, PV.side)));
+  // interaction
+  let drag = null, pan = null;
+  const pt = ev => { const p = PV.svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(PV.svg.getScreenCTM().inverse()); };
+  PV.svg.addEventListener("pointerdown", ev => {
+    const g = ev.target.closest(".pn"); PV.svg.setPointerCapture(ev.pointerId);
+    if (g) { drag = { id: g.dataset.id, moved: false }; } else pan = { p: pt(ev), vb: [...PV.vb] };
+  });
+  PV.svg.addEventListener("pointermove", ev => {
+    if (drag) { const p = pt(ev); PV.pos.p[drag.id] = [p.x, p.y]; drag.moved = true; pvRender(); }
+    else if (pan) { const p = pt(ev); PV.vb[0] -= p.x - pan.p.x; PV.vb[1] -= p.y - pan.p.y; PV.svg.setAttribute("viewBox", PV.vb.join(" ")); }
+  });
+  PV.svg.addEventListener("pointerup", () => { if (drag && !drag.moved) { PV.sel = PV.sel === drag.id ? null : drag.id; pvRender(); } else if (pan && !drag) {} drag = null; pan = null; });
+  PV.svg.addEventListener("wheel", ev => { ev.preventDefault(); const p = pt(ev), k = ev.deltaY > 0 ? 1.12 : 1 / 1.12;
+    PV.vb = [p.x - (p.x - PV.vb[0]) * k, p.y - (p.y - PV.vb[1]) * k, PV.vb[2] * k, PV.vb[3] * k]; PV.svg.setAttribute("viewBox", PV.vb.join(" ")); }, { passive: false });
+  pvRender();
+}
+
+$("#built").textContent = "built " + (DATA ? DATA.built : "");
+if (DATA.sacmega.anonymized) $("#anon-note").textContent = "SacMEGA sample IDs are replaced with neutral labels (S001…) on this page.";
+initNav(); initFeatures(); initPipeline(); initTerminal(); initSac(); initKg(); initMac(); initMacRuns(); initPedigree(); initNonHuman(); initAccuracy(); initTakeaways();
+</script>
+</body>
+</html>
